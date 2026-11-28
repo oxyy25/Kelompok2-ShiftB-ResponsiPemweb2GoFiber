@@ -8,7 +8,8 @@ import (
 	"lab-booking/internal/response"
 )
 
-func HanyaPeran(roles ...string) fiber.Handler {
+
+func Peran(roles ...string) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		if !slices.Contains(roles, Role(c)) {
 			return response.Gagal(c, fiber.StatusForbidden, "Anda tidak berhak melakukan aksi ini", nil)
@@ -16,5 +17,3 @@ func HanyaPeran(roles ...string) fiber.Handler {
 		return c.Next()
 	}
 }
-
-func Peran(roles ...string) fiber.Handler { return HanyaPeran(roles...) }
