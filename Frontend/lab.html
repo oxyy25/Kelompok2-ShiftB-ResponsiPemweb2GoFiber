@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab | Lab Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header id="navbar" class="site-header"></header>
+
+  <main id="konten" class="container page">
+    <h1 class="page-title">Laboratorium</h1>
+
+    <form id="lab-cari" class="toolbar" role="search">
+      <input class="input lab-kata" type="search" id="lab-kata" placeholder="Cari nama atau lokasi" aria-label="Cari lab">
+      <button class="btn btn-secondary" type="submit">Cari</button>
+      <button class="btn btn-primary" type="button" id="lab-tambah" hidden>Tambah lab</button>
+    </form>
+
+    <div id="lab-status" aria-live="polite"></div>
+
+    <div class="table-wrap" id="lab-wadah" hidden>
+      <table class="data-table">
+        <thead>
+          <tr><th>Nama</th><th>Lokasi</th><th>Kapasitas</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="lab-baris"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="lab-halaman"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <dialog id="dlg-lab" aria-labelledby="dlg-lab-judul">
+    <form class="dialog-body" id="form-lab" novalidate>
+      <h2 id="dlg-lab-judul">Tambah lab</h2>
+      <div id="lab-alert" class="form-alert" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="lab-nama">Nama</label>
+        <input class="input" id="lab-nama" name="nama" maxlength="100">
+        <p class="field-error" data-error-for="nama"></p>
+      </div>
+      <div class="field">
+        <label for="lab-lokasi">Lokasi</label>
+        <input class="input" id="lab-lokasi" name="lokasi" maxlength="150">
+        <p class="field-error" data-error-for="lokasi"></p>
+      </div>
+      <div class="field">
+        <label for="lab-kapasitas">Kapasitas (orang)</label>
+        <input class="input" id="lab-kapasitas" name="kapasitas" type="number" min="1" max="1000">
+        <p class="field-error" data-error-for="kapasitas"></p>
+      </div>
+      <div class="field">
+        <label for="lab-deskripsi">Deskripsi</label>
+        <textarea class="input" id="lab-deskripsi" name="deskripsi" maxlength="1000"></textarea>
+        <p class="field-error" data-error-for="deskripsi"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Batal</button>
+        <button class="btn btn-primary" type="submit" id="lab-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-detail" aria-labelledby="lab-detail-nama">
+    <div class="dialog-body">
+      <h2 id="lab-detail-nama"></h2>
+      <p id="lab-detail-info"></p>
+      <p id="lab-detail-deskripsi"></p>
+      <h3>Alat di lab ini</h3>
+      <ul id="lab-detail-alat"></ul>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/lab.js"></script>
+</body>
+</html>
