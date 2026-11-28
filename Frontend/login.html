@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk | Lab Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html">Lab Booking</a>
+    </div>
+  </header>
+
+  <main id="konten" class="container auth">
+    <section>
+      <h1 class="page-title">Masuk</h1>
+    </section>
+
+    <section class="auth-card" aria-label="Formulir masuk">
+      <div id="alert" class="form-alert" role="alert" hidden></div>
+
+      <form id="form-login" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="err-email">
+          <p class="field-error" id="err-email" data-error-for="email"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" aria-describedby="err-password">
+          <p class="field-error" id="err-password" data-error-for="password"></p>
+        </div>
+
+        <button class="btn btn-primary" id="btn-masuk" type="submit">Masuk</button>
+      </form>
+
+      <p class="auth-alt">Belum punya akun? <a href="register.html">Buat akun mahasiswa</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      if (Auth.redirectIfLoggedIn()) return;
+
+      var form = document.getElementById('form-login');
+      var alertBox = document.getElementById('alert');
+      var submit = document.getElementById('btn-masuk');
+
+      var params = new URLSearchParams(window.location.search);
+      var notices = {
+        habis: ['Sesi Anda sudah berakhir. Silakan masuk lagi.', 'info'],
+        keluar: ['Anda sudah keluar.', 'info'],
+        ok: ['Akun berhasil dibuat. Silakan masuk.', 'ok']
+      };
+      var notice = notices[params.get('sesi')] || (params.get('daftar') === 'ok' ? notices.ok : null);
+      if (notice) UI.showAlert(alertBox, notice[0], notice[1]);
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        UI.clearFormErrors(form);
+        UI.hideAlert(alertBox);
+
+        UI.setLoading(submit, true, 'Memproses...');
+        try {
+          var res = await Api.post(
+            '/api/auth/login',
+            { email: form.elements.email.value.trim(), password: form.elements.password.value },
+            { auth: false }
+          );
+          Auth.setSession(res.data);
+          window.location.replace('dashboard.html');
+        } catch (err) {
+          if (err.status === 422 && err.errors) {
+            var rest = UI.showFormErrors(form, err.errors);
+            if (rest.length) UI.showAlert(alertBox, rest.join(' '));
+          } else {
+            UI.showAlert(alertBox, err.message);
+          }
+          UI.setLoading(submit, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

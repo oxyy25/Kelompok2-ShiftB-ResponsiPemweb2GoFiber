@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Booking | Sistem Peminjaman Laboratorium</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html">Lab Booking</a>
+    </div>
+  </header>
+
+  <main id="konten" class="container page">
+    <h1 class="page-title">Lab Booking</h1>
+    <p class="lede">Mengalihkan Anda ke halaman yang sesuai.</p>
+    <p>Jika halaman tidak berpindah, pilih salah satu: <a href="login.html">masuk</a> atau <a href="register.html">buat akun mahasiswa</a>.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    window.location.replace(Auth.isLoggedIn() ? 'dashboard.html' : 'login.html');
+  </script>
+</body>
+</html>

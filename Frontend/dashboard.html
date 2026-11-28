@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Lab Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header id="navbar" class="site-header"></header>
+
+  <main id="konten" class="container page">
+    <h1 class="page-title">Dashboard</h1>
+
+    <div class="page-intro">
+      <p id="sapaan" class="lede"></p>
+      <a id="cta" class="btn btn-primary" href="peminjaman.html">Ajukan peminjaman</a>
+    </div>
+
+    <div class="dash">
+      <section class="panel" aria-labelledby="h-terbaru">
+        <div class="panel-head">
+          <h2 id="h-terbaru">Pengajuan</h2>
+          <a href="peminjaman.html">Lihat semua peminjaman</a>
+        </div>
+        <div class="panel-body" id="terbaru" aria-live="polite" aria-busy="true">
+          <p class="state-loading">Memuat pengajuan...</p>
+        </div>
+      </section>
+
+      <div>
+        <section class="side-section" aria-labelledby="h-ringkasan">
+          <h2 id="h-ringkasan">Ringkasan status</h2>
+          <div id="ringkasan" aria-live="polite">
+            <p class="state-loading">Memuat ringkasan...</p>
+          </div>
+        </section>
+
+        <section class="side-section" aria-labelledby="h-akun">
+          <h2 id="h-akun">Akun</h2>
+          <dl class="kv" id="akun"></dl>
+          <button class="btn btn-secondary" id="btn-profil" type="button">Ubah profil</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <dialog id="dlg-profil" aria-labelledby="dlg-profil-judul">
+    <form class="dialog-body" id="form-profil" novalidate>
+      <h2 id="dlg-profil-judul">Ubah profil</h2>
+      <div id="profil-alert" class="form-alert" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="p-nama">Nama</label>
+        <input class="input" id="p-nama" name="nama" type="text" autocomplete="name" aria-describedby="err-p-nama">
+        <p class="field-error" id="err-p-nama" data-error-for="nama"></p>
+      </div>
+
+      <div class="field">
+        <label for="p-password">Password baru</label>
+        <input class="input" id="p-password" name="password" type="password" autocomplete="new-password" aria-describedby="hint-p-password err-p-password">
+        <p class="hint" id="hint-p-password">Kosongkan jika tidak ingin mengganti password. Minimal 8 karakter.</p>
+        <p class="field-error" id="err-p-password" data-error-for="password"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" id="profil-batal" type="button">Batal</button>
+        <button class="btn btn-primary" id="profil-simpan" type="submit">Simpan perubahan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/navbar.js"></script>
+  <script>
+    (function () {
+      if (!Auth.requireLogin()) return;
+
+      var STATUS_ORDER = ['menunggu', 'disetujui', 'ditolak', 'selesai'];
+      var admin = Auth.isAdmin();
+
+      var sapaan = document.getElementById('sapaan');
+      var cta = document.getElementById('cta');
+      var judul = document.getElementById('h-terbaru');
+      var terbaru = document.getElementById('terbaru');
+      var ringkasan = document.getElementById('ringkasan');
+      var akun = document.getElementById('akun');
+      var dialog = document.getElementById('dlg-profil');
+      var form = document.getElementById('form-profil');
+      var formAlert = document.getElementById('profil-alert');
+      var simpan = document.getElementById('profil-simpan');
+
+      if (admin) {
+        judul.textContent = 'Pengajuan terbaru dari mahasiswa';
+        cta.textContent = 'Tinjau pengajuan menunggu';
+        cta.href = 'peminjaman.html?status=menunggu';
+      } else {
+        judul.textContent = 'Pengajuan Anda';
+      }
+
+      function kv(label, value) {
+        return UI.el('div', { class: 'kv-row' }, UI.el('dt', null, label), UI.el('dd', null, value || ''));
+      }
+
+      function renderUser() {
+        var user = Auth.getUser() || {};
+        sapaan.textContent =
+          'Halo, ' + (user.nama || 'pengguna') + '. Anda masuk sebagai ' + (admin ? 'laboran (admin)' : 'mahasiswa') + '.';
+        akun.replaceChildren(kv('Nama', user.nama), kv('Email', user.email), kv('Peran', admin ? 'Admin (laboran)' : 'Mahasiswa'));
+      }
+
+      function errorState(title, message, retry) {
+        var button = UI.el('button', { type: 'button', class: 'btn btn-secondary' }, 'Coba lagi');
+        button.addEventListener('click', retry);
+        return UI.el('div', { class: 'state' }, UI.el('p', { class: 'state-title' }, title), UI.el('p', null, message), button);
+      }
+
+      function emptyState() {
+        if (admin) {
+          return UI.el(
+            'div',
+            { class: 'state' },
+            UI.el('p', { class: 'state-title' }, 'Belum ada pengajuan masuk'),
+            UI.el('p', null, 'Pengajuan dari mahasiswa akan muncul di sini untuk Anda setujui atau tolak.')
+          );
+        }
+        return UI.el(
+          'div',
+          { class: 'state' },
+          UI.el('p', { class: 'state-title' }, 'Belum ada pengajuan'),
+          UI.el('p', null, 'Pengajuan yang Anda buat akan muncul di sini beserta statusnya.'),
+          UI.el('a', { class: 'btn btn-primary', href: 'peminjaman.html' }, 'Ajukan peminjaman')
+        );
+      }
+
+      function rowItem(item) {
+        var lab = item.lab || item.Lab || {};
+        var pemohon = item.user || item.User || {};
+        var meta = [
+          UI.el('span', { class: 'nowrap' }, UI.formatTanggal(item.tanggal)),
+          UI.el('span', { class: 'nowrap' }, UI.formatJam(item.jam_mulai, item.jam_selesai))
+        ];
+        if (admin && pemohon.nama) meta.push(pemohon.nama);
+
+        var metaLine = UI.el('p', { class: 'row-meta num' });
+        meta.forEach(function (part, i) {
+          if (i > 0) metaLine.append(', ');
+          metaLine.append(part);
+        });
+
+        return UI.el(
+          'li',
+          { class: 'row-item' },
+          UI.el(
+            'div',
+            null,
+            UI.el('p', { class: 'row-title' }, lab.nama || 'Lab #' + item.lab_id),
+            metaLine,
+            item.keperluan ? UI.el('p', { class: 'row-note' }, item.keperluan) : null
+          ),
+          UI.statusChip(item.status)
+        );
+      }
+
+      function muatTerbaru() {
+        terbaru.setAttribute('aria-busy', 'true');
+        terbaru.replaceChildren(UI.el('p', { class: 'state-loading' }, 'Memuat pengajuan...'));
+
+        return Api.get('/api/peminjaman', { limit: 5 })
+          .then(function (res) {
+            var items = res.data || [];
+            terbaru.replaceChildren(items.length ? UI.el('ul', { class: 'row-list' }, items.map(rowItem)) : emptyState());
+          })
+          .catch(function (err) {
+            terbaru.replaceChildren(errorState('Pengajuan tidak dapat dimuat', err.message, muatTerbaru));
+          })
+          .then(function () {
+            terbaru.setAttribute('aria-busy', 'false');
+          });
+      }
+
+      function muatRingkasan() {
+        ringkasan.replaceChildren(UI.el('p', { class: 'state-loading' }, 'Memuat ringkasan...'));
+
+        return Promise.all(
+          STATUS_ORDER.map(function (status) {
+            return Api.get('/api/peminjaman', { status: status, limit: 1 }).then(function (res) {
+              return res.meta ? res.meta.total : 0;
+            });
+          })
+        )
+          .then(function (totals) {
+            var rows = STATUS_ORDER.map(function (status, i) {
+              var attention = admin && status === 'menunggu' && totals[i] > 0;
+              return UI.el(
+                'div',
+                { class: 'stat-row' + (attention ? ' is-attn' : '') },
+                UI.el('dt', null, UI.STATUS_LABEL[status]),
+                UI.el('dd', { class: 'num' }, totals[i])
+              );
+            });
+            ringkasan.replaceChildren(UI.el('dl', { class: 'stat-list' }, rows));
+          })
+          .catch(function (err) {
+            ringkasan.replaceChildren(errorState('Ringkasan tidak dapat dimuat', err.message, muatRingkasan));
+          });
+      }
+
+      function muatProfil() {
+        return Api.get('/api/auth/profil')
+          .then(function (res) {
+            Auth.updateUser(res.data);
+            renderUser();
+            Navbar.render();
+          })
+          .catch(function () {
+            // Data profil di penyimpanan lokal tetap ditampilkan; 401 sudah dialihkan oleh Api.
+          });
+      }
+
+      document.getElementById('btn-profil').addEventListener('click', function () {
+        form.reset();
+        UI.clearFormErrors(form);
+        UI.hideAlert(formAlert);
+        form.elements.nama.value = (Auth.getUser() || {}).nama || '';
+        dialog.showModal();
+        form.elements.nama.focus();
+      });
+
+      document.getElementById('profil-batal').addEventListener('click', function () {
+        dialog.close();
+      });
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        UI.clearFormErrors(form);
+        UI.hideAlert(formAlert);
+
+        var user = Auth.getUser() || {};
+        var nama = form.elements.nama.value.trim();
+        var password = form.elements.password.value;
+        var body = {};
+        if (nama && nama !== user.nama) body.nama = nama;
+        if (password) body.password = password;
+
+        if (!body.nama && !body.password) {
+          UI.showAlert(formAlert, 'Ubah nama atau isi password baru terlebih dahulu.');
+          return;
+        }
+
+        UI.setLoading(simpan, true, 'Menyimpan...');
+        try {
+          var res = await Api.put('/api/auth/profil', body);
+          Auth.updateUser(res.data);
+          renderUser();
+          Navbar.render();
+          dialog.close();
+          UI.toast('Profil diperbarui.', 'ok');
+        } catch (err) {
+          if (err.status === 422 && err.errors) {
+            var rest = UI.showFormErrors(form, err.errors);
+            if (rest.length) UI.showAlert(formAlert, rest.join(' '));
+          } else {
+            UI.showAlert(formAlert, err.message);
+          }
+        } finally {
+          UI.setLoading(simpan, false);
+        }
+      });
+
+      renderUser();
+      muatProfil();
+      muatTerbaru();
+      muatRingkasan();
+    })();
+  </script>
+</body>
+</html>

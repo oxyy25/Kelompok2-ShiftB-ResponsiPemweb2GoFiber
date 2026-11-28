@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buat Akun | Lab Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="index.html">Lab Booking</a>
+    </div>
+  </header>
+
+  <main id="konten" class="container auth">
+    <section>
+      <h1 class="page-title">Buat akun mahasiswa</h1>
+      <p class="lede">Akun yang dibuat dari halaman ini selalu berperan sebagai mahasiswa. Akun laboran disiapkan oleh admin sistem.</p>
+    </section>
+
+    <section class="auth-card" aria-label="Formulir pendaftaran">
+      <div id="alert" class="form-alert" role="alert" hidden></div>
+
+      <form id="form-register" novalidate>
+        <div class="field">
+          <label for="nama">Nama lengkap</label>
+          <input class="input" id="nama" name="nama" type="text" autocomplete="name" aria-describedby="err-nama">
+          <p class="field-error" id="err-nama" data-error-for="nama"></p>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" aria-describedby="err-email">
+          <p class="field-error" id="err-email" data-error-for="email"></p>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" aria-describedby="hint-password err-password">
+          <p class="hint" id="hint-password">Minimal 8 karakter.</p>
+          <p class="field-error" id="err-password" data-error-for="password"></p>
+        </div>
+
+        <div class="field">
+          <label for="konfirmasi">Ulangi password</label>
+          <input class="input" id="konfirmasi" name="konfirmasi" type="password" autocomplete="new-password" aria-describedby="err-konfirmasi">
+          <p class="field-error" id="err-konfirmasi" data-error-for="konfirmasi"></p>
+        </div>
+
+        <button class="btn btn-primary" id="btn-daftar" type="submit">Buat akun</button>
+      </form>
+
+      <p class="auth-alt">Sudah punya akun? <a href="login.html">Masuk</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      if (Auth.redirectIfLoggedIn()) return;
+
+      var form = document.getElementById('form-register');
+      var alertBox = document.getElementById('alert');
+      var submit = document.getElementById('btn-daftar');
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        UI.clearFormErrors(form);
+        UI.hideAlert(alertBox);
+
+        var password = form.elements.password.value;
+        if (password !== form.elements.konfirmasi.value) {
+          UI.showFormErrors(form, { konfirmasi: 'tidak sama dengan password' });
+          return;
+        }
+
+        UI.setLoading(submit, true, 'Memproses...');
+        try {
+          await Api.post(
+            '/api/auth/register',
+            {
+              nama: form.elements.nama.value.trim(),
+              email: form.elements.email.value.trim(),
+              password: password
+            },
+            { auth: false }
+          );
+          window.location.replace('login.html?daftar=ok');
+        } catch (err) {
+          if (err.status === 422 && err.errors) {
+            var rest = UI.showFormErrors(form, err.errors);
+            if (rest.length) UI.showAlert(alertBox, rest.join(' '));
+          } else if (err.status === 409) {
+            UI.showFormErrors(form, { email: err.message });
+          } else {
+            UI.showAlert(alertBox, err.message);
+          }
+          UI.setLoading(submit, false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
