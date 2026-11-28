@@ -1,0 +1,408 @@
+openapi: 3.0.3
+info:
+  title: Lab Booking API
+  version: 1.0.0
+  description: Sistem peminjaman laboratorium. Role admin (laboran) dan mahasiswa.
+servers:
+  - url: http://localhost:8080
+    description: Lokal (ganti atau tambah URL produksi)
+security:
+  - bearerAuth: []
+tags:
+  - name: Umum
+  - name: Auth
+  - name: Lab
+  - name: Alat
+  - name: Peminjaman
+
+paths:
+  /api/status:
+    get:
+      tags: [Umum]
+      summary: Cek API hidup
+      security: []
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Registrasi (role selalu mahasiswa)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama, email, password]
+              properties:
+                nama: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        "201": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login, mengembalikan token, expires_at, user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "422": { $ref: "#/components/responses/Validasi" }
+  /api/auth/profil:
+    get:
+      tags: [Auth]
+      summary: Data user dari token
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+    put:
+      tags: [Auth]
+      summary: Ubah nama dan/atau password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nama: { type: string }
+                password: { type: string, format: password }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "422": { $ref: "#/components/responses/Validasi" }
+
+  /api/lab:
+    get:
+      tags: [Lab]
+      summary: Daftar lab
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: search, in: query, description: Nama atau lokasi, schema: { type: string } }
+      responses:
+        "200":
+          description: Berhasil, disertai meta
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Sukses" }
+                  - type: object
+                    properties:
+                      data: { type: array, items: { $ref: "#/components/schemas/Lab" } }
+                      meta: { $ref: "#/components/schemas/Meta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+    post:
+      tags: [Lab]
+      summary: Tambah lab (admin)
+      requestBody: { $ref: "#/components/requestBodies/Lab" }
+      responses:
+        "201": { $ref: "#/components/responses/LabSatu" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+  /api/lab/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      tags: [Lab]
+      summary: Detail lab beserta alat
+      responses:
+        "200": { $ref: "#/components/responses/LabSatu" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+    put:
+      tags: [Lab]
+      summary: Ubah lab (admin)
+      requestBody: { $ref: "#/components/requestBodies/Lab" }
+      responses:
+        "200": { $ref: "#/components/responses/LabSatu" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+    delete:
+      tags: [Lab]
+      summary: Hapus lab (admin). 409 jika masih punya alat atau peminjaman aktif
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+        "409": { $ref: "#/components/responses/Konflik" }
+
+  /api/alat:
+    get:
+      tags: [Alat]
+      summary: Daftar alat (Preload Lab)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: search, in: query, description: Nama atau kode, schema: { type: string } }
+        - { name: lab_id, in: query, schema: { type: integer } }
+        - { name: kondisi, in: query, schema: { type: string, enum: [baik, rusak_ringan, rusak_berat] } }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+    post:
+      tags: [Alat]
+      summary: Tambah alat (admin)
+      requestBody: { $ref: "#/components/requestBodies/Alat" }
+      responses:
+        "201": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+  /api/alat/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      tags: [Alat]
+      summary: Detail alat (Preload Lab)
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+    put:
+      tags: [Alat]
+      summary: Ubah alat (admin)
+      requestBody: { $ref: "#/components/requestBodies/Alat" }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+    delete:
+      tags: [Alat]
+      summary: Hapus alat (admin)
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+
+  /api/peminjaman:
+    get:
+      tags: [Peminjaman]
+      summary: Daftar peminjaman (mahasiswa hanya miliknya)
+      parameters:
+        - { $ref: "#/components/parameters/Page" }
+        - { $ref: "#/components/parameters/Limit" }
+        - { name: status, in: query, schema: { type: string, enum: [menunggu, disetujui, ditolak, selesai] } }
+        - { name: lab_id, in: query, schema: { type: integer } }
+        - { name: tanggal, in: query, schema: { type: string, format: date } }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+    post:
+      tags: [Peminjaman]
+      summary: Ajukan peminjaman (status awal menunggu)
+      requestBody: { $ref: "#/components/requestBodies/Peminjaman" }
+      responses:
+        "201": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+  /api/peminjaman/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      tags: [Peminjaman]
+      summary: Detail peminjaman
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+    put:
+      tags: [Peminjaman]
+      summary: Ubah peminjaman milik sendiri selama menunggu
+      requestBody: { $ref: "#/components/requestBodies/Peminjaman" }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+    delete:
+      tags: [Peminjaman]
+      summary: Batalkan (pemilik, saat menunggu) atau hapus (admin)
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+  /api/peminjaman/{id}/status:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    patch:
+      tags: [Peminjaman]
+      summary: Ubah status (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [disetujui, ditolak, selesai] }
+                catatan: { type: string }
+      responses:
+        "200": { $ref: "#/components/responses/Sukses" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/TanpaToken" }
+        "403": { $ref: "#/components/responses/Terlarang" }
+        "404": { $ref: "#/components/responses/TidakAda" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "422": { $ref: "#/components/responses/Validasi" }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, default: 10 } }
+  requestBodies:
+    Lab:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nama, lokasi, kapasitas]
+            properties:
+              nama: { type: string, minLength: 3, maxLength: 100 }
+              lokasi: { type: string, maxLength: 150 }
+              kapasitas: { type: integer, minimum: 1, maximum: 1000 }
+              deskripsi: { type: string, maxLength: 1000 }
+    Alat:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [lab_id, nama, kode, jumlah, kondisi]
+            properties:
+              lab_id: { type: integer }
+              nama: { type: string }
+              kode: { type: string }
+              jumlah: { type: integer, minimum: 0 }
+              kondisi: { type: string, enum: [baik, rusak_ringan, rusak_berat] }
+    Peminjaman:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [lab_id, tanggal, jam_mulai, jam_selesai, keperluan]
+            properties:
+              lab_id: { type: integer }
+              tanggal: { type: string, format: date }
+              jam_mulai: { type: string, example: "08:00" }
+              jam_selesai: { type: string, example: "10:00" }
+              keperluan: { type: string }
+  schemas:
+    Sukses:
+      type: object
+      properties:
+        sukses: { type: boolean, example: true }
+        pesan: { type: string }
+        data: {}
+    Gagal:
+      type: object
+      properties:
+        sukses: { type: boolean, example: false }
+        pesan: { type: string }
+        errors:
+          type: object
+          description: Hanya pada 422
+          additionalProperties: { type: string }
+    Meta:
+      type: object
+      properties:
+        page: { type: integer }
+        limit: { type: integer }
+        total: { type: integer }
+        total_halaman: { type: integer }
+    Lab:
+      type: object
+      properties:
+        id: { type: integer }
+        nama: { type: string }
+        lokasi: { type: string }
+        kapasitas: { type: integer }
+        deskripsi: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        alat:
+          type: array
+          description: Hanya pada detail; tidak dikirim jika kosong
+          items: { type: object }
+  responses:
+    Sukses:
+      description: Berhasil
+      content: { application/json: { schema: { $ref: "#/components/schemas/Sukses" } } }
+    LabSatu:
+      description: Berhasil
+      content:
+        application/json:
+          schema:
+            allOf:
+              - { $ref: "#/components/schemas/Sukses" }
+              - type: object
+                properties:
+                  data: { $ref: "#/components/schemas/Lab" }
+    BadRequest:
+      description: Request tidak dapat dibaca
+      content: { application/json: { schema: { $ref: "#/components/schemas/Gagal" } } }
+    TanpaToken:
+      description: Tanpa token, token tidak valid, atau login salah
+      content: { application/json: { schema: { $ref: "#/components/schemas/Gagal" } } }
+    Terlarang:
+      description: Role tidak berhak atau data milik orang lain
+      content: { application/json: { schema: { $ref: "#/components/schemas/Gagal" } } }
+    TidakAda:
+      description: Data tidak ditemukan
+      content: { application/json: { schema: { $ref: "#/components/schemas/Gagal" } } }
+    Konflik:
+      description: Duplikat, jadwal bentrok, atau data masih dipakai
+      content: { application/json: { schema: { $ref: "#/components/schemas/Gagal" } } }
+    Validasi:
+      description: Validasi gagal
+      content: { application/json: { schema: { $ref: "#/components/schemas/Gagal" } } }
