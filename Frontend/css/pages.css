@@ -1,1 +1,6 @@
 /* Blok per halaman ditambahkan oleh pemilik halaman masing-masing. */
+/* ===== Halaman Lab (Finda) ===== */
+.toolbar .lab-kata { flex: 1; width: auto; min-width: 12rem; }
+.toolbar .btn[hidden] { display: none; }
+.lab-aksi { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* ===== Akhir blok Lab ===== */
