@@ -2,7 +2,6 @@ package config
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -16,7 +15,6 @@ type Config struct {
 	AppEnv string
 	Port   string
 
-	DBDriver   string
 	DBHost     string
 	DBPort     string
 	DBUser     string
@@ -36,15 +34,13 @@ type Config struct {
 func (c *Config) IsProduction() bool { return c.AppEnv == "production" }
 
 func Load() (*Config, error) {
-	// .env opsional (di hosting memakai environment variable langsung).
 	_ = godotenv.Load()
 
 	cfg := &Config{
 		AppEnv:            getEnv("APP_ENV", "development"),
 		Port:              getEnv("PORT", "8080"),
-		DBDriver:          strings.ToLower(getEnv("DB_DRIVER", "mysql")),
 		DBHost:            getEnv("DB_HOST", "localhost"),
-		DBPort:            getEnv("DB_PORT", ""),
+		DBPort:            getEnv("DB_PORT", "3306"),
 		DBUser:            getEnv("DB_USER", ""),
 		DBPassword:        getEnv("DB_PASSWORD", ""),
 		DBName:            getEnv("DB_NAME", "labbooking"),
@@ -52,19 +48,6 @@ func Load() (*Config, error) {
 		JWTSecret:         getEnv("JWT_SECRET", ""),
 		SeedAdminEmail:    getEnv("SEED_ADMIN_EMAIL", ""),
 		SeedAdminPassword: getEnv("SEED_ADMIN_PASSWORD", ""),
-	}
-
-	switch cfg.DBDriver {
-	case "postgres":
-		if cfg.DBPort == "" {
-			cfg.DBPort = "5432"
-		}
-	case "mysql":
-		if cfg.DBPort == "" {
-			cfg.DBPort = "3306"
-		}
-	default:
-		return nil, fmt.Errorf("DB_DRIVER tidak dikenal: %q (gunakan mysql atau postgres)", cfg.DBDriver)
 	}
 
 	hours, err := strconv.Atoi(getEnv("JWT_EXPIRES_HOURS", "24"))
@@ -80,6 +63,9 @@ func Load() (*Config, error) {
 		}
 	}
 
+	if cfg.DBUser == "" {
+		return nil, errors.New("DB_USER wajib diisi")
+	}
 	if cfg.JWTSecret == "" {
 		return nil, errors.New("JWT_SECRET wajib diisi")
 	}
