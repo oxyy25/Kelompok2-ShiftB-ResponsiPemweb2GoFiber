@@ -285,7 +285,7 @@ go run ./cmd/api
 
 # Pastikan CORS_ORIGIN di .env backend sesuai:
 # CORS_ORIGIN=http://localhost:5500,http://127.0.0.1:5500
-``
+```
 
 ### Akun Default (dari seed)
 | Role | Email | Password |
