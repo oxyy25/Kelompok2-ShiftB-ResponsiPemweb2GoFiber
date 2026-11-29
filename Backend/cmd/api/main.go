@@ -10,6 +10,7 @@ import (
 	"lab-booking/internal/model"
 	"lab-booking/internal/response"
 	"lab-booking/internal/router"
+	"lab-booking/internal/seed"
 )
 
 func main() {
@@ -25,8 +26,15 @@ func main() {
 
 	if err := config.Migrate(db,
 		&model.User{},
+		&model.Lab{},
+		&model.Alat{},
+		&model.Peminjaman{},
 	); err != nil {
 		log.Fatalf("migrasi gagal: %v", err)
+	}
+
+	if err := seed.Jalankan(db, cfg.SeedAdminEmail, cfg.SeedAdminPassword); err != nil {
+		log.Fatalf("seed gagal: %v", err)
 	}
 
 	app := fiber.New(fiber.Config{
