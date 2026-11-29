@@ -27,4 +27,7 @@ func Setup(app *fiber.App, db *gorm.DB, cfg *config.Config) {
 	protected.Get("/auth/profil", authH.Profil)
 	protected.Put("/auth/profil", authH.UbahProfil)
 
+	RegisterLab(protected, db)
+	RegisterAlat(protected, db)
+	RegisterPeminjaman(protected, db)
 }
