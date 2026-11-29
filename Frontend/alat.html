@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alat | Lab Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header id="navbar" class="site-header"></header>
+
+  <main id="konten" class="container page">
+    <h1 class="page-title">Alat Laboratorium</h1>
+
+    <form id="alat-cari" class="toolbar" role="search">
+      <input class="input alat-kata" type="search" id="alat-kata" placeholder="Cari nama atau kode" aria-label="Cari alat">
+      <label class="sr-only" for="alat-lab-filter">Filter lab</label>
+      <select class="input alat-filter" id="alat-lab-filter">
+        <option value="">Semua lab</option>
+      </select>
+      <label class="sr-only" for="alat-kondisi-filter">Filter kondisi</label>
+      <select class="input alat-filter" id="alat-kondisi-filter">
+        <option value="">Semua kondisi</option>
+        <option value="baik">Baik</option>
+        <option value="rusak_ringan">Rusak ringan</option>
+        <option value="rusak_berat">Rusak berat</option>
+      </select>
+      <button class="btn btn-secondary" type="submit">Cari</button>
+      <button class="btn btn-primary" type="button" id="alat-tambah" hidden>Tambah alat</button>
+    </form>
+
+    <div id="alat-status" aria-live="polite"></div>
+
+    <div class="table-wrap" id="alat-wadah" hidden>
+      <table class="data-table">
+        <thead>
+          <tr><th>Nama</th><th>Kode</th><th>Lab</th><th class="num">Jumlah</th><th>Kondisi</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="alat-baris"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="alat-halaman"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <dialog id="dlg-alat" aria-labelledby="dlg-alat-judul">
+    <form class="dialog-body" id="form-alat" novalidate>
+      <h2 id="dlg-alat-judul">Tambah alat</h2>
+      <div id="alat-alert" class="form-alert" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="alat-lab">Lab</label>
+        <select class="input" id="alat-lab" name="lab_id">
+          <option value="">Pilih lab</option>
+        </select>
+        <p class="field-error" data-error-for="lab_id"></p>
+      </div>
+      <div class="field">
+        <label for="alat-nama">Nama alat</label>
+        <input class="input" id="alat-nama" name="nama" maxlength="100">
+        <p class="field-error" data-error-for="nama"></p>
+      </div>
+      <div class="field">
+        <label for="alat-kode">Kode</label>
+        <input class="input" id="alat-kode" name="kode" maxlength="50" placeholder="mis. RPL-PC">
+        <p class="field-error" data-error-for="kode"></p>
+      </div>
+      <div class="field">
+        <label for="alat-jumlah">Jumlah (unit)</label>
+        <input class="input" id="alat-jumlah" name="jumlah" type="number" min="0" max="100000">
+        <p class="field-error" data-error-for="jumlah"></p>
+      </div>
+      <div class="field">
+        <label for="alat-kondisi">Kondisi</label>
+        <select class="input" id="alat-kondisi" name="kondisi">
+          <option value="">Pilih kondisi</option>
+          <option value="baik">Baik</option>
+          <option value="rusak_ringan">Rusak ringan</option>
+          <option value="rusak_berat">Rusak berat</option>
+        </select>
+        <p class="field-error" data-error-for="kondisi"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Batal</button>
+        <button class="btn btn-primary" type="submit" id="alat-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-detail" aria-labelledby="alat-detail-nama">
+    <div class="dialog-body">
+      <h2 id="alat-detail-nama"></h2>
+      <p id="alat-detail-info"></p>
+      <p id="alat-detail-kondisi"></p>
+      <p id="alat-detail-waktu" class="row-note"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/alat.js"></script>
+</body>
+</html>
