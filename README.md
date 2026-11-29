@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|
 | 1 | M. Fawaz Akbar | H1H024046 | B | B | Auth, fondasi proyek, dan deployment | [YouTube](https://youtu.be/tELhR9Px5hE) |
 | 2 | Gerard Roland Kusuma Sarwoko | H1H024047 | [Shift Awal] | [Shift Akhir] | CRUD Peminjaman | [YouTube/Drive](https://...) |
-| 3 | Finda Wulan Febrianti | H1H024055 | [Shift Awal] | [Shift Akhir] | CRUD Lab | [YouTube/Drive](https://youtu.be/QjSIg-EE7EA) |
+| 3 | Finda Wulan Febrianti | H1H024055 | [Shift Awal] | [Shift Akhir] | CRUD Lab | [YouTube](https://youtu.be/QjSIg-EE7EA) |
 | 4 | Muhammad Raihan Izzuddin Ismadi | H1H024056 | [Shift Awal] | [Shift Akhir] | CRUD Alat | [YouTube/Drive](https://...) |
 ---
 ## 📖 Deskripsi Aplikasi
