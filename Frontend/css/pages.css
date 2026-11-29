@@ -4,3 +4,10 @@
 .toolbar .btn[hidden] { display: none; }
 .lab-aksi { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 /* ===== Akhir blok Lab ===== */
+
+/* ===== Halaman Alat (Raihan) ===== */
+.toolbar .alat-kata { flex: 1; min-width: 12rem; }
+.toolbar .alat-filter { flex: 1; min-width: 10rem; }
+.alat-aksi { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.data-table .chip { color: var(--ink-muted); }
+/* ===== Akhir blok Alat ===== */
