@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peminjaman | Lab Booking</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#konten">Lewati ke konten</a>
+
+  <header id="navbar" class="site-header"></header>
+
+  <main id="konten" class="container page">
+    <h1 class="page-title" id="pem-judul">Peminjaman Laboratorium</h1>
+
+    <form id="pem-cari" class="toolbar" role="search">
+      <label class="sr-only" for="pem-status-filter">Filter status</label>
+      <select class="input peminjaman-filter" id="pem-status-filter">
+        <option value="">Semua status</option>
+        <option value="menunggu">Menunggu</option>
+        <option value="disetujui">Disetujui</option>
+        <option value="ditolak">Ditolak</option>
+        <option value="selesai">Selesai</option>
+      </select>
+      <label class="sr-only" for="pem-lab-filter">Filter lab</label>
+      <select class="input peminjaman-filter" id="pem-lab-filter">
+        <option value="">Semua lab</option>
+      </select>
+      <label class="sr-only" for="pem-tanggal-filter">Filter tanggal</label>
+      <input class="input peminjaman-filter" type="date" id="pem-tanggal-filter">
+      <button class="btn btn-secondary" type="submit">Terapkan</button>
+      <button class="btn btn-secondary" type="button" id="pem-reset">Reset</button>
+      <button class="btn btn-primary" type="button" id="pem-tambah">Ajukan peminjaman</button>
+    </form>
+
+    <div id="pem-status" aria-live="polite"></div>
+
+    <div class="table-wrap" id="pem-wadah" hidden>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Lab</th>
+            <th id="pem-kolom-pemohon" hidden>Pemohon</th>
+            <th>Tanggal</th>
+            <th>Jam</th>
+            <th>Keperluan</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="pem-baris"></tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="pem-halaman"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p>Lab Booking, sistem peminjaman laboratorium.</p></div>
+  </footer>
+
+  <!-- Form ajukan / ubah peminjaman -->
+  <dialog id="dlg-pem" aria-labelledby="dlg-pem-judul">
+    <form class="dialog-body" id="form-pem" novalidate>
+      <h2 id="dlg-pem-judul">Ajukan peminjaman</h2>
+      <div id="pem-alert" class="form-alert" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="pem-lab">Lab</label>
+        <select class="input" id="pem-lab" name="lab_id">
+          <option value="">Pilih lab</option>
+        </select>
+        <p class="field-error" data-error-for="lab_id"></p>
+      </div>
+      <div class="field">
+        <label for="pem-tanggal">Tanggal</label>
+        <input class="input" id="pem-tanggal" name="tanggal" type="date">
+        <p class="field-error" data-error-for="tanggal"></p>
+      </div>
+      <div class="peminjaman-jam">
+        <div class="field">
+          <label for="pem-mulai">Jam mulai</label>
+          <input class="input" id="pem-mulai" name="jam_mulai" type="time">
+          <p class="field-error" data-error-for="jam_mulai"></p>
+        </div>
+        <div class="field">
+          <label for="pem-selesai">Jam selesai</label>
+          <input class="input" id="pem-selesai" name="jam_selesai" type="time">
+          <p class="field-error" data-error-for="jam_selesai"></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pem-keperluan">Keperluan</label>
+        <textarea class="input" id="pem-keperluan" name="keperluan" maxlength="255" placeholder="mis. Praktikum Pemrograman Web kelompok 2"></textarea>
+        <p class="field-error" data-error-for="keperluan"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Batal</button>
+        <button class="btn btn-primary" type="submit" id="pem-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog admin: setujui / tolak / selesai -->
+  <dialog id="dlg-status" aria-labelledby="dlg-status-judul">
+    <form class="dialog-body" id="form-status" novalidate>
+      <h2 id="dlg-status-judul">Ubah status</h2>
+      <p id="status-ringkas"></p>
+      <div id="status-alert" class="form-alert" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="status-catatan">Catatan (opsional)</label>
+        <textarea class="input" id="status-catatan" name="catatan" maxlength="255"></textarea>
+        <p class="field-error" data-error-for="catatan"></p>
+        <p class="field-error" data-error-for="status"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Batal</button>
+        <button class="btn btn-primary" type="submit" id="status-simpan">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Detail -->
+  <dialog id="dlg-detail" aria-labelledby="pem-detail-judul">
+    <div class="dialog-body">
+      <h2 id="pem-detail-judul">Detail peminjaman</h2>
+      <dl class="kv" id="pem-detail-isi"></dl>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-tutup>Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/peminjaman.js"></script>
+</body>
+</html>
