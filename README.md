@@ -11,7 +11,7 @@
 | 1 | M. Fawaz Akbar | H1H024046 | B | B | Auth, fondasi proyek, dan deployment | [YouTube/Drive](https://...) |
 | 2 | Gerard Roland Kusuma Sarwoko | H1H024047 | [Shift Awal] | [Shift Akhir] | CRUD Peminjaman | [YouTube/Drive](https://...) |
 | 3 | Finda Wulan Febrianti | H1H024055 | [Shift Awal] | [Shift Akhir] | CRUD Lab | [YouTube/Drive](https://...) |
-| 4 | Muhammad Raihan Izzuddin Ismadi | H1H024056 | [Shift Awal] | [Shift Akhir] | CRUD Alat | [YouTube/Drive](https://...) |
+| 4 | Muhammad Raihan Izzuddin Ismadi | H1H024056 | B | B | CRUD Alat | [YouTube](https://youtu.be/Z0kTQTLJRmQ) |
 ---
 ## 📖 Deskripsi Aplikasi
 Sistem peminjaman laboratorium berbasis web yang memungkinkan mahasiswa melihat daftar lab dan alat, lalu mengajukan peminjaman lab pada tanggal dan jam tertentu. Admin (laboran) dapat menyetujui atau menolak pengajuan. Sistem secara otomatis menolak pengajuan yang jamnya bentrok dengan peminjaman yang sudah disetujui di lab yang sama.
