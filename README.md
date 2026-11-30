@@ -2,16 +2,16 @@
 > Aplikasi web untuk mengajukan peminjaman ruang laboratorium oleh mahasiswa, dengan persetujuan oleh laboran (admin).
 ---
 ## 📌 Informasi Kelompok
-- **Nomor Kelompok:** [Nomor Kelompok]
-- **Shift Praktikum:** [Shift Praktikum]
+- **Nomor Kelompok:** 2
+- **Shift Praktikum:** B
 ---
 ## 👥 Anggota Kelompok
 | No | Nama Lengkap | NIM | Shift Awal | Shift Akhir | Jobdesk / Kontribusi | Link Video Penjelasan |
 |---|---|---|---|---|---|---|
-| 1 | M. Fawaz Akbar | H1H024046 | B | B | Auth, fondasi proyek, dan deployment | [YouTube/Drive](https://...) |
-| 2 | Gerard Roland Kusuma Sarwoko | H1H024047 | [Shift Awal] | [Shift Akhir] | CRUD Peminjaman | [YouTube/Drive](https://...) |
-| 3 | Finda Wulan Febrianti | H1H024055 | [Shift Awal] | [Shift Akhir] | CRUD Lab | [YouTube/Drive](https://...) |
-| 4 | Muhammad Raihan Izzuddin Ismadi | H1H024056 | B | B | CRUD Alat | [YouTube](https://youtu.be/Z0kTQTLJRmQ) |
+| 1 | M. Fawaz Akbar | H1H024046 | B | B | Auth, fondasi proyek, dan deployment | [YouTube](https://youtu.be/tELhR9Px5hE) |
+| 2 | Gerard Roland Kusuma Sarwoko | H1H024047 | B | B | CRUD Peminjaman | [YouTube](https://youtu.be/HJDvCBeFa8U) |
+| 3 | Finda Wulan Febrianti | H1H024055 | C| B | CRUD Lab | [YouTube](https://youtu.be/QjSIg-EE7EA) |
+| 4 | Muhammad Raihan Izzuddin Ismadi | H1H024056 | [Shift Awal] | [Shift Akhir] | CRUD Alat | [YouTube/Drive](https://...) |
 ---
 ## 📖 Deskripsi Aplikasi
 Sistem peminjaman laboratorium berbasis web yang memungkinkan mahasiswa melihat daftar lab dan alat, lalu mengajukan peminjaman lab pada tanggal dan jam tertentu. Admin (laboran) dapat menyetujui atau menolak pengajuan. Sistem secara otomatis menolak pengajuan yang jamnya bentrok dengan peminjaman yang sudah disetujui di lab yang sama.
@@ -264,8 +264,8 @@ Responsi2-Pemweb2/
 ### Backend
 ```bash
 # Clone repository
-git clone <URL_REPOSITORY>
-cd Responsi2-Pemweb2/Backend
+git clone https://github.com/oxyy25/Kelompok2-ShiftB-ResponsiPemweb2GoFiber
+cd Kelompok2-ShiftB-ResponsiPemweb2GoFiber/Backend
 
 # Konfigurasi environment
 cp .env.example .env
@@ -290,29 +290,8 @@ go run ./cmd/api
 ### Akun Default (dari seed)
 | Role | Email | Password |
 |---|---|---|
-| Admin | *(sesuai `SEED_ADMIN_EMAIL` di `.env`)* | *(sesuai `SEED_ADMIN_PASSWORD` di `.env`)* |
-| Mahasiswa | *(registrasi manual)* | — |
-
----
-## 🔗 Link Deployment
-- **Frontend:** [https://...](https://...)
-- **Backend API:** [https://.../api/status](https://...)
-
-
-### Frontend
-```bash
-# Buka folder frontend dengan VS Code, lalu jalankan Live Server (port 5500)
-# Atau serve dengan cara lain di http://localhost:5500
-
-# Pastikan CORS_ORIGIN di .env backend sesuai:
-# CORS_ORIGIN=http://localhost:5500,http://127.0.0.1:5500
-```
-
-### Akun Default (dari seed)
-| Role | Email | Password |
-|---|---|---|
-| Admin | *(sesuai `SEED_ADMIN_EMAIL` di `.env`)* | *(sesuai `SEED_ADMIN_PASSWORD` di `.env`)* |
-| Mahasiswa | *(registrasi manual)* | — |
+| Admin | admin@mail.com | rahasia123 |
+| Mahasiswa | tes1@gmail.com | rahasia123 |
 
 ---
 ## 🔗 Link Deployment
