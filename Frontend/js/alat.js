@@ -4,8 +4,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var admin = Auth.isAdmin();
   var KONDISI_LABEL = { baik: 'Baik', rusak_ringan: 'Rusak ringan', rusak_berat: 'Rusak berat' };
-  var state = { page: 1, search: '', labId: '', kondisi: '', editId: null, nomorMuat: 0 };
+  var state = { page: 1, search: '', labId: '', kondisi: '', editId: null, nomorMuat: 0, terakhir: [], labTerpilih: '' };
   var labs = []; // dipakai untuk dropdown filter sekaligus pilihan pada form
+  var labPesan = ''; // pesan galat terakhir saat memuat daftar lab
 
   var dialogForm = $('dlg-alat');
   var dialogDetail = $('dlg-detail');
@@ -26,29 +27,65 @@
     return cocok ? cocok.nama : 'Lab #' + alat.lab_id;
   }
 
+  // Cadangan: objek lab sudah ikut dalam respons /api/alat (Preload), jadi
+  // dropdown tetap terisi walau /api/lab sedang gagal atau belum terpasang.
+  function labDariAlat() {
+    var terlihat = {};
+    state.terakhir.forEach(function (a) {
+      if (a.lab && a.lab.id) terlihat[a.lab.id] = { id: a.lab.id, nama: a.lab.nama };
+      else if (a.lab_id) terlihat[a.lab_id] = { id: a.lab_id, nama: 'Lab #' + a.lab_id };
+    });
+    labs = Object.keys(terlihat).map(function (k) { return terlihat[k]; });
+  }
+
+  function renderPilihanLab() {
+    // replaceChildren/append TIDAK meratakan array, jadi harus lewat .apply().
+    var opsi = labs.map(function (lab) {
+      return UI.el('option', { value: String(lab.id) }, lab.nama);
+    });
+    $('alat-lab-filter').replaceChildren.apply(
+      $('alat-lab-filter'),
+      [UI.el('option', { value: '' }, 'Semua lab')].concat(opsi)
+    );
+    $('alat-lab').replaceChildren.apply(
+      $('alat-lab'),
+      [UI.el('option', { value: '' }, 'Pilih lab')].concat(
+        opsi.map(function (node) { return node.cloneNode(true); })
+      )
+    );
+
+    // Pilihan yang sudah ada jangan hilang saat daftar dimuat ulang belakangan.
+    if (state.labTerpilih) {
+      var cocok = labs.some(function (lab) { return String(lab.id) === state.labTerpilih; });
+      $('alat-lab').value = cocok ? state.labTerpilih : '';
+    }
+
+    // Daftar kosong jangan dibiarkan sunyi: sebabnya ditampilkan di bawah field.
+    var info = $('alat-lab-info');
+    if (!labs.length) {
+      info.textContent = labPesan
+        ? 'Daftar lab tidak dapat dimuat: ' + labPesan
+        : 'Belum ada lab. Tambahkan lab terlebih dahulu.';
+      info.hidden = false;
+    } else {
+      info.textContent = '';
+      info.hidden = true;
+    }
+  }
+
   // Dropdown lab dipakai oleh filter dan form; gagal memuat tidak menghalangi
   // halaman untuk menampilkan data alat.
   async function muatLab() {
     try {
       var res = await Api.get('/api/lab', { page: 1, limit: 100 });
       labs = res.data || [];
+      labPesan = '';
     } catch (err) {
-      labs = [];
-      UI.toast('Daftar lab tidak dapat dimuat: ' + err.message, 'error');
+      labPesan = err.message;
+      labDariAlat(); // masih ada nama lab dari baris alat yang sedang tampil
+      if (!labs.length) UI.toast('Daftar lab tidak dapat dimuat: ' + err.message, 'error');
     }
-
-    var pilihanFilter = labs.map(function (lab) {
-      return UI.el('option', { value: String(lab.id) }, lab.nama);
-    });
-    $('alat-lab-filter').replaceChildren(
-      UI.el('option', { value: '' }, 'Semua lab'),
-      pilihanFilter
-    );
-
-    var pilihanForm = labs.map(function (lab) {
-      return UI.el('option', { value: String(lab.id) }, lab.nama);
-    });
-    $('alat-lab').replaceChildren(UI.el('option', { value: '' }, 'Pilih lab'), pilihanForm);
+    renderPilihanLab();
   }
 
   async function muat() {
@@ -75,6 +112,12 @@
       }
 
       var daftar = res.data || [];
+      state.terakhir = daftar;
+      // Cadangan tadi mungkin jalan sebelum baris alat termuat.
+      if (!labs.length && labPesan) {
+        labDariAlat();
+        renderPilihanLab();
+      }
       $('alat-baris').replaceChildren.apply($('alat-baris'), daftar.map(baris));
       $('alat-wadah').hidden = daftar.length === 0;
       if (daftar.length) tampilStatus();
@@ -128,14 +171,17 @@
     UI.clearFormErrors(form);
     UI.hideAlert(formAlert);
     state.editId = alat ? alat.id : null;
+    state.labTerpilih = alat && alat.lab_id ? String(alat.lab_id) : '';
     $('dlg-alat-judul').textContent = alat ? 'Edit alat' : 'Tambah alat';
     if (alat) {
-      form.elements.lab_id.value = alat.lab_id ? String(alat.lab_id) : '';
+      form.elements.lab_id.value = state.labTerpilih;
       form.elements.nama.value = alat.nama || '';
       form.elements.kode.value = alat.kode || '';
       form.elements.jumlah.value = alat.jumlah;
       form.elements.kondisi.value = alat.kondisi || '';
     }
+    // Coba lagi kalau saat memuat halaman daftar lab belum berhasil.
+    if (!labs.length) muatLab();
     dialogForm.showModal();
     form.elements.lab_id.focus();
   }
@@ -192,6 +238,9 @@
 
   $('alat-tambah').hidden = !admin;
   $('alat-tambah').addEventListener('click', function () { bukaForm(null); });
+  $('alat-lab').addEventListener('change', function () {
+    state.labTerpilih = $('alat-lab').value;
+  });
   form.addEventListener('submit', simpan);
   document.querySelectorAll('[data-tutup]').forEach(function (button) {
     button.addEventListener('click', function () { button.closest('dialog').close(); });
